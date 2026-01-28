@@ -1,8 +1,8 @@
 import { redis, getNow } from "@/lib/redis";
 import { NextResponse } from "next/server";
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
-  const { id } = await params;
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params; 
   const raw = await redis.get(`paste:${id}`);
 
   if (!raw) return NextResponse.json({ error: "Not found" }, { status: 404 });
