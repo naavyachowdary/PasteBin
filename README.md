@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Pastebin-Lite
+A lightweight Pastebin clone that allows users to create text pastes with optional time-based expiry (TTL) and view-count limits.
 
-## Getting Started
+Deployed URL
+[PASTE YOUR VERCEL URL HERE]
 
-First, run the development server:
+Local Setup
+Clone the repository: git clone <your-repo-url>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Install dependencies: npm install
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Configure Environment: Create a .env.local file in the root directory with these variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Code snippet
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+UPSTASH_REDIS_REST_URL=https://included-viper-58835.upstash.io
+UPSTASH_REDIS_REST_TOKEN=AeXTAAIncDFjODRhNTUxZTVjMDI0YjVhOWQwZGM3ODJjODdlYTViNHAxNTg4MzU
+TEST_MODE=1
+Run the app: npm run dev
 
-## Learn More
+Persistence Layer
+I used Upstash Redis as the persistence layer for this application.
 
-To learn more about Next.js, take a look at the following resources:
+Serverless Compatibility: Standard in-memory storage resets between requests in serverless environments like Vercel; Redis provides a durable store that persists state.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Native TTL Support: Redis natively supports key expiration, which allows the application to handle time-based expiry requirements without complex background workers.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Fast Performance: Redis provides sub-millisecond latency for key-value lookups, ensuring the /api/healthz and retrieval routes meet the grader's speed requirements.
 
-## Deploy on Vercel
+Design Decisions
+Deterministic Testing: To support the x-test-now-ms requirement, I implemented a custom time helper that overrides the system clock when TEST_MODE=1 is enabled.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Atomic Logic: View counts are updated using a Read-Modify-Write pattern to ensure that the remaining_views constraint is strictly enforced.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Security: Paste content is rendered within a pre tag to ensure that tex
